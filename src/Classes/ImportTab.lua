@@ -1161,9 +1161,20 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	item.implicitModLines = { }
 	item.explicitModLines = { }
 	item.crucibleModLines = { }
+	-- The character/trade API returns each mod as a plain string, or (for some
+	-- league mechanics / newer API responses) as an object with a `description`
+	-- field. Normalise to the mod text so the mod is actually imported instead of
+	-- dropped, and so a non-string entry can't crash :gmatch. Applies to items and,
+	-- via ImportPassiveTreeAndJewels, jewels.
+	local function modLineText(entry)
+		if type(entry) == "table" then
+			return entry.description or entry.name or ""
+		end
+		return type(entry) == "string" and entry or ""
+	end
 	if itemData.enchantMods then
 		for _, line in ipairs(itemData.enchantMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.enchantModLines, { line = line, extra = extra, mods = modList or { }, crafted = true })
 			end
@@ -1171,7 +1182,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.scourgeMods then
 		for _, line in ipairs(itemData.scourgeMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.scourgeModLines, { line = line, extra = extra, mods = modList or { }, scourge = true })
 			end
@@ -1179,7 +1190,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.implicitMods then
 		for _, line in ipairs(itemData.implicitMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.implicitModLines, { line = line, extra = extra, mods = modList or { } })
 			end
@@ -1187,7 +1198,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.fracturedMods then
 		for _, line in ipairs(itemData.fracturedMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.explicitModLines, { line = line, extra = extra, mods = modList or { }, fractured = true })
 			end
@@ -1195,7 +1206,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.explicitMods then
 		for _, line in ipairs(itemData.explicitMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.explicitModLines, { line = line, extra = extra, mods = modList or { } })
 			end
@@ -1203,7 +1214,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.crucibleMods then
 		for _, line in ipairs(itemData.crucibleMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.crucibleModLines, { line = line, extra = extra, mods = modList or { }, crucible = true })
 			end
@@ -1211,7 +1222,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.craftedMods then
 		for _, line in ipairs(itemData.craftedMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.explicitModLines, { line = line, extra = extra, mods = modList or { }, crafted = true })
 			end
@@ -1219,7 +1230,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	end
 	if itemData.mutatedMods then
 		for _, line in ipairs(itemData.mutatedMods) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				local modList, extra = modLib.parseMod(line)
 				t_insert(item.explicitModLines, { line = line, extra = extra, mods = modList or { }, mutated = true })
 			end
@@ -1229,7 +1240,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
 	-- Right now, the only known one is "This item can be anointed by Cassia"
 	if itemData.flavourText then
 		for _, line in ipairs(itemData.flavourText) do
-			for line in line:gmatch("[^\n]+") do
+			for line in modLineText(line):gmatch("[^\n]+") do
 				-- Remove any text outside of curly braces, if they exist.
 				-- This fixes lines such as:
 				--   "<default>{This item can be anointed by Cassia}"
