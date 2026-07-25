@@ -5120,6 +5120,12 @@ local specialModList = {
 	["deal no non%-lightning damage"] = { flag("DealNoPhysical"), flag("DealNoCold"), flag("DealNoFire"), flag("DealNoChaos") },
 	["deal no non%-physical damage"] = { flag("DealNoLightning"), flag("DealNoCold"), flag("DealNoFire"), flag("DealNoChaos") },
 	["cannot deal non%-chaos damage"] = { flag("DealNoPhysical"), flag("DealNoCold"), flag("DealNoFire"), flag("DealNoLightning") },
+	-- Roiling Tempest keystone (3.29): scales only the max/min end of Lightning damage
+	-- (Min/MaxLightningDamage MORE, the same mechanism Volatility Support uses via
+	-- CalcOffence), and restricts all damage to Lightning.
+	["cannot deal non%-lightning damage"] = { flag("DealNoPhysical"), flag("DealNoCold"), flag("DealNoFire"), flag("DealNoChaos") },
+	["(%d+)%% more maximum lightning damage"] = function(num) return { mod("MaxLightningDamage", "MORE", num) } end,
+	["(%d+)%% less minimum lightning damage"] = function(num) return { mod("MinLightningDamage", "MORE", -num) } end,
 	["deal no physical or elemental damage"] = { flag("DealNoPhysical"), flag("DealNoCold"), flag("DealNoFire"), flag("DealNoLightning") },
 	["deal no damage when not on low life"] = {	flag("DealNoDamage", { type = "Condition", var = "LowLife", neg = true }) },
 	["spell skills deal no damage"] = {	flag("DealNoDamage", { type = "SkillType", skillType = SkillType.Spell }) },
