@@ -69,7 +69,7 @@ function itemLib.applyRange(line, range, valueScalar)
 	local precisionSame = true
 	-- Create a line with ranges removed to check if the mod is a high precision mod.
 	local testLine = not line:find("-", 1, true) and line or
-		line:gsub("(%+?)%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)",
+		line:gsub("(%+?)%-?%d*%.?%d*%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)",
 		function(plus, min, max)
 			min = tonumber(min)
 			local maxPrecision = min + range * (tonumber(max) - min)
@@ -103,7 +103,7 @@ function itemLib.applyRange(line, range, valueScalar)
 	end
 
 	local numbers = 0
-	line = line:gsub("(%+?)%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)",
+	line = line:gsub("(%+?)%-?%d*%.?%d*%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)",
 		function(plus, min, max)
 			numbers = numbers + 1
 			local power = 10 ^ (precision or 0)
