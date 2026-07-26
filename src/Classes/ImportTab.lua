@@ -145,6 +145,10 @@ You can get this from your web browser's cookies while logged into the Path of E
 	end
 	self.controls.charSelectLeagueLabel = new("LabelControl", {"TOPLEFT",self.controls.charSelectHeader,"BOTTOMLEFT"}, {0, 6, 0, 14}, "^7League:")
 	self.controls.charSelectLeague = new("DropDownControl", {"LEFT",self.controls.charSelectLeagueLabel,"RIGHT"}, {4, 0, 150, 18}, nil, function(index, value)
+		-- Remember the picked league for this build so re-opening the import view defaults to it
+		if value.league then
+			self.lastLeague = value.league
+		end
 		self:BuildCharacterList(value.league)
 	end)
 	self.controls.charSelect = new("DropDownControl", {"TOPLEFT",self.controls.charSelectHeader,"BOTTOMLEFT"}, {0, 24, 400, 18})
@@ -528,25 +532,40 @@ function ImportTabClass:DownloadCharacterList()
 			t_insert(self.controls.charSelectLeague.list, {
 				label = "All",
 			})
-			-- set the league combo to the last used if possible, used for previously imported characters
+			-- Select the league to import from: prefer the league this build last imported from
+			-- (self.lastLeague); otherwise default to the active (temporary/challenge) league
+			-- rather than Standard.
+			local function selectActiveLeague()
+				-- A league is temporary if its name differs from its own permanent
+				-- Standard/Hardcore/SSF equivalent; prefer the softcore trade variant.
+				local activeIndex
+				for i, entry in ipairs(charSelectLeague.list) do
+					if entry.league and FindMatchingStandardLeague(entry.league) ~= entry.league then
+						activeIndex = activeIndex or i
+						if FindMatchingStandardLeague(entry.league) == "Standard" then
+							activeIndex = i
+							break
+						end
+					end
+				end
+				charSelectLeague.selIndex = activeIndex or 1
+			end
 			if self.lastLeague then
 				charSelectLeague:SelByValue(self.lastLeague, "league")
 				-- check that it worked
 				if charSelectLeague:GetSelValueByKey("league") ~= self.lastLeague then
 					-- League maybe over, Character will be in standard
-					standardLeagueName = FindMatchingStandardLeague(self.lastLeague)
+					local standardLeagueName = FindMatchingStandardLeague(self.lastLeague)
 					self.controls.charSelectLeague:SelByValue(standardLeagueName, "league")
 					if charSelectLeague:GetSelValueByKey("league") ~= standardLeagueName then
-						-- give up and select the first entry. Ruthless mode may not have Standard equivalents
-						charSelectLeague.selIndex = 1
+						-- remembered league and its Standard equivalent are gone; use the active league
+						selectActiveLeague()
 					else
 						self.lastLeague = standardLeagueName
 					end
 				end
 			else
-				if self.controls.charSelectLeague.selIndex > #self.controls.charSelectLeague.list then
-					self.controls.charSelectLeague.selIndex = 1
-				end
+				selectActiveLeague()
 			end
 			self.lastCharList = charList
 			self:BuildCharacterList(self.controls.charSelectLeague:GetSelValueByKey("league"))
